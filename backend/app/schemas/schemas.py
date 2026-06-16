@@ -155,6 +155,75 @@ class PaymentCreate(BaseModel):
     payment_method: str = "cash"
     remark: Optional[str] = None
 
+class RepairPhotoOut(BaseModel):
+    id: int
+    repair_order_id: int
+    photo_url: str
+    photo_type: str
+    uploaded_by: Optional[int] = None
+    created_at: datetime
+    uploader: Optional[UserOut] = None
+
+    class Config:
+        from_attributes = True
+
+class RepairPhotoCreate(BaseModel):
+    photo_url: str
+    photo_type: str = "scene"
+
+class RepairStatusHistoryOut(BaseModel):
+    id: int
+    repair_order_id: int
+    old_status: Optional[str] = None
+    new_status: str
+    operator_id: Optional[int] = None
+    remark: Optional[str] = None
+    created_at: datetime
+    operator: Optional[UserOut] = None
+
+    class Config:
+        from_attributes = True
+
+class RepairMaterialOut(BaseModel):
+    id: int
+    repair_order_id: int
+    material_name: str
+    quantity: int
+    unit_price: Decimal
+    total_price: Decimal
+    remark: Optional[str] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class RepairMaterialCreate(BaseModel):
+    material_name: str
+    quantity: int = 1
+    unit_price: Decimal = Decimal("0")
+    remark: Optional[str] = None
+
+class RepairLaborOut(BaseModel):
+    id: int
+    repair_order_id: int
+    worker_name: str
+    work_type: Optional[str] = None
+    work_hours: Decimal
+    hourly_rate: Decimal
+    total_price: Decimal
+    remark: Optional[str] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class RepairLaborCreate(BaseModel):
+    worker_name: str
+    work_type: Optional[str] = None
+    work_hours: Decimal = Decimal("0")
+    hourly_rate: Decimal = Decimal("0")
+    remark: Optional[str] = None
+
 class RepairOrderOut(BaseModel):
     id: int
     order_no: str
@@ -176,6 +245,10 @@ class RepairOrderOut(BaseModel):
     community: Optional[CommunityOut] = None
     house: Optional[HouseOut] = None
     assignee: Optional[UserOut] = None
+    photos: Optional[List[RepairPhotoOut]] = None
+    status_history: Optional[List[RepairStatusHistoryOut]] = None
+    materials: Optional[List[RepairMaterialOut]] = None
+    labors: Optional[List[RepairLaborOut]] = None
 
     class Config:
         from_attributes = True
@@ -196,6 +269,13 @@ class RepairAssign(BaseModel):
 class RepairComplete(BaseModel):
     actual_cost: Decimal = Decimal("0")
     rating: Optional[int] = None
+    feedback: Optional[str] = None
+    materials: Optional[List[RepairMaterialCreate]] = None
+    labors: Optional[List[RepairLaborCreate]] = None
+    photos: Optional[List[RepairPhotoCreate]] = None
+
+class RepairRate(BaseModel):
+    rating: int
     feedback: Optional[str] = None
 
 class AnnouncementOut(BaseModel):
@@ -257,19 +337,39 @@ class DashboardStats(BaseModel):
     total_unpaid_amount: Decimal
     pending_repairs: int
     today_visitors: int
+    total_completed_repairs: int
+    total_rated_repairs: int
+    avg_rating: Decimal
 
 class MonthlyRevenue(BaseModel):
     month: str
     revenue: Decimal
+
+class MonthlyRepairs(BaseModel):
+    month: str
+    total: int
+    completed: int
+    avg_rating: Decimal
 
 class BillStats(BaseModel):
     status: str
     count: int
     amount: Decimal
 
+class RepairStatusStats(BaseModel):
+    status: str
+    count: int
+
+class RatingStats(BaseModel):
+    rating: int
+    count: int
+
 class DashboardOut(BaseModel):
     stats: DashboardStats
     monthly_revenue: List[MonthlyRevenue]
+    monthly_repairs: List[MonthlyRepairs]
     bill_stats: List[BillStats]
+    repair_status_stats: List[RepairStatusStats]
+    rating_stats: List[RatingStats]
     recent_repairs: List[RepairOrderOut]
     announcements: List[AnnouncementOut]

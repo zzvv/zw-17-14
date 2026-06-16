@@ -1,7 +1,12 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from app.core.database import engine, Base
+from app.core.config import settings
 from app.routers import auth, users, community, house, fee, repair, announcement, visitor, dashboard
+import os
+
+os.makedirs(settings.UPLOAD_DIR, exist_ok=True)
 
 Base.metadata.create_all(bind=engine)
 
@@ -14,6 +19,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.mount("/uploads", StaticFiles(directory=settings.UPLOAD_DIR), name="uploads")
 
 app.include_router(auth.router, prefix="/api/auth", tags=["认证"])
 app.include_router(users.router, prefix="/api/users", tags=["用户"])

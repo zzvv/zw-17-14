@@ -134,6 +134,58 @@ class RepairOrder(Base):
     community = relationship("Community")
     house = relationship("House")
     assignee = relationship("User")
+    photos = relationship("RepairPhoto", back_populates="repair_order", cascade="all, delete-orphan")
+    status_history = relationship("RepairStatusHistory", back_populates="repair_order", cascade="all, delete-orphan")
+    materials = relationship("RepairMaterial", back_populates="repair_order", cascade="all, delete-orphan")
+    labors = relationship("RepairLabor", back_populates="repair_order", cascade="all, delete-orphan")
+
+class RepairPhoto(Base):
+    __tablename__ = "repair_photos"
+    id = Column(Integer, primary_key=True, index=True)
+    repair_order_id = Column(Integer, ForeignKey("repair_orders.id"), nullable=False)
+    photo_url = Column(String(500), nullable=False)
+    photo_type = Column(String(20), default="scene")
+    uploaded_by = Column(Integer, ForeignKey("users.id"))
+    created_at = Column(DateTime, server_default=func.now())
+    repair_order = relationship("RepairOrder", back_populates="photos")
+    uploader = relationship("User")
+
+class RepairStatusHistory(Base):
+    __tablename__ = "repair_status_history"
+    id = Column(Integer, primary_key=True, index=True)
+    repair_order_id = Column(Integer, ForeignKey("repair_orders.id"), nullable=False)
+    old_status = Column(Enum(RepairStatus))
+    new_status = Column(Enum(RepairStatus), nullable=False)
+    operator_id = Column(Integer, ForeignKey("users.id"))
+    remark = Column(String(500))
+    created_at = Column(DateTime, server_default=func.now())
+    repair_order = relationship("RepairOrder", back_populates="status_history")
+    operator = relationship("User")
+
+class RepairMaterial(Base):
+    __tablename__ = "repair_materials"
+    id = Column(Integer, primary_key=True, index=True)
+    repair_order_id = Column(Integer, ForeignKey("repair_orders.id"), nullable=False)
+    material_name = Column(String(100), nullable=False)
+    quantity = Column(Integer, default=1)
+    unit_price = Column(DECIMAL(10, 2), default=0)
+    total_price = Column(DECIMAL(10, 2), default=0)
+    remark = Column(String(255))
+    created_at = Column(DateTime, server_default=func.now())
+    repair_order = relationship("RepairOrder", back_populates="materials")
+
+class RepairLabor(Base):
+    __tablename__ = "repair_labors"
+    id = Column(Integer, primary_key=True, index=True)
+    repair_order_id = Column(Integer, ForeignKey("repair_orders.id"), nullable=False)
+    worker_name = Column(String(50), nullable=False)
+    work_type = Column(String(50))
+    work_hours = Column(DECIMAL(5, 2), default=0)
+    hourly_rate = Column(DECIMAL(10, 2), default=0)
+    total_price = Column(DECIMAL(10, 2), default=0)
+    remark = Column(String(255))
+    created_at = Column(DateTime, server_default=func.now())
+    repair_order = relationship("RepairOrder", back_populates="labors")
 
 class Announcement(Base):
     __tablename__ = "announcements"

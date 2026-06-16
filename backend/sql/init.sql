@@ -106,6 +106,54 @@ CREATE TABLE IF NOT EXISTS repair_orders (
     FOREIGN KEY (assignee_id) REFERENCES users(id)
 );
 
+CREATE TABLE IF NOT EXISTS repair_photos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    repair_order_id INT NOT NULL,
+    photo_url VARCHAR(500) NOT NULL,
+    photo_type VARCHAR(20) DEFAULT 'scene',
+    uploaded_by INT,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (repair_order_id) REFERENCES repair_orders(id) ON DELETE CASCADE,
+    FOREIGN KEY (uploaded_by) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS repair_status_history (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    repair_order_id INT NOT NULL,
+    old_status ENUM('pending','assigned','processing','completed','closed'),
+    new_status ENUM('pending','assigned','processing','completed','closed') NOT NULL,
+    operator_id INT,
+    remark VARCHAR(500),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (repair_order_id) REFERENCES repair_orders(id) ON DELETE CASCADE,
+    FOREIGN KEY (operator_id) REFERENCES users(id)
+);
+
+CREATE TABLE IF NOT EXISTS repair_materials (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    repair_order_id INT NOT NULL,
+    material_name VARCHAR(100) NOT NULL,
+    quantity INT DEFAULT 1,
+    unit_price DECIMAL(10,2) DEFAULT 0,
+    total_price DECIMAL(10,2) DEFAULT 0,
+    remark VARCHAR(255),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (repair_order_id) REFERENCES repair_orders(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS repair_labors (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    repair_order_id INT NOT NULL,
+    worker_name VARCHAR(50) NOT NULL,
+    work_type VARCHAR(50),
+    work_hours DECIMAL(5,2) DEFAULT 0,
+    hourly_rate DECIMAL(10,2) DEFAULT 0,
+    total_price DECIMAL(10,2) DEFAULT 0,
+    remark VARCHAR(255),
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (repair_order_id) REFERENCES repair_orders(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS announcements (
     id INT AUTO_INCREMENT PRIMARY KEY,
     community_id INT NOT NULL,

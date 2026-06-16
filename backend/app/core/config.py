@@ -11,5 +11,6 @@ class Settings:
         "DATABASE_URL",
         "mysql+pymysql://property_user:property_pass@localhost/property_db?charset=utf8mb4"
     )
+    UPLOAD_DIR: str = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(__file__))), "uploads")
 
 settings = Settings()
